@@ -63,7 +63,7 @@ func TestGetMemberServing_Success(t *testing.T) {
 	api := &fakeAPI{
 		call: map[string][]byte{
 			"GET individuals/7/metrics/serving?start=2025-09-01&end=2025-10-01": mustJSON([]ccbServing{
-				{ID: 1, Count: 3, Start: "2025-09-07"},
+				{Count: 3, Start: "2025-09-07"},
 			}),
 		},
 	}

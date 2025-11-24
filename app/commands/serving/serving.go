@@ -4,10 +4,10 @@ import (
 	"encoding/json"
 	"fmt"
 	"net/url"
-	"time"
 
 	"github.com/jvardilos/ccbapi"
 	"github.com/jvardilos/ccbserving/pkg/ccbtime"
+	"github.com/jvardilos/ccbserving/pkg/writer"
 	"github.com/urfave/cli/v3"
 )
 
@@ -15,8 +15,6 @@ func getServing(cmd *cli.Command, api ccb) error {
 	if api == nil {
 		api = realAPI{}
 	}
-
-	n := time.Now()
 
 	c := ccbapi.Credentials{
 		Subdomain: cmd.String("subdomain"),
@@ -39,9 +37,9 @@ func getServing(cmd *cli.Command, api ccb) error {
 		return err
 	}
 
-	start := ccbtime.FormatLastMonthDate(n)
-	end := ccbtime.FormatDate(n)
+	start, end := ccbtime.FourSundaysWindow()
 
+	memberServing := make(map[string][]ccbServing)
 	for _, m := range members {
 		fmt.Println("---{start}")
 		fmt.Println(m.Individual.Name, m.Individual.ID)
@@ -49,9 +47,17 @@ func getServing(cmd *cli.Command, api ccb) error {
 		if err != nil {
 			return err
 		}
+
+		fmt.Println()
+
+		memberServing[m.Individual.Name] = serving
+
 		fmt.Println(serving)
 		fmt.Println("---{end}")
 	}
+
+	writer.WriteJsonToFile("serving.json", memberServing)
+
 	return nil
 }
 
@@ -90,6 +96,8 @@ func getMemberServing(id int, t *ccbapi.Token, c ccbapi.Credentials, start, end 
 	if err != nil {
 		return nil, err
 	}
+
+	fmt.Println(string(body))
 	var cs []ccbServing
 	if err := json.Unmarshal(body, &cs); err != nil {
 		return nil, err

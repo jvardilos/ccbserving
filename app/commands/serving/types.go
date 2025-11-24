@@ -16,7 +16,6 @@ type ccbIndividual struct {
 }
 
 type ccbServing struct {
-	ID    int    `json:"id"`
 	Count int    `json:"count"`
 	Start string `json:"start"`
 }

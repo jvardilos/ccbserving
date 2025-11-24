@@ -5,15 +5,22 @@ import (
 	"time"
 )
 
-func FormatDate(now time.Time) string {
-	return fmt.Sprintf("%d-%d-%d", now.Year(), now.Month(), now.Day())
+func FourSundaysWindow() (start, end string) {
+	now := time.Now()
+	lastSunday := weekStartAtLocal(now, time.Sunday)
+	s := lastSunday.AddDate(0, 0, -21) // 4 weeks back
+	e := lastSunday.AddDate(0, 0, 1)   // Monday 00:00 (end-exclusive)
+
+	fmt.Println("------_>", ymd(s), ymd(e))
+	return ymd(s), ymd(e)
 }
 
-func FormatLastMonthDate(now time.Time) string {
-	fmt.Println("Input date.   :", now)
-	now = time.Date(now.Year(), now.Month(), now.Day(), 0, 0, 0, 0, time.UTC)
-	fmt.Println("Input date fmt:", now)
-	lastMonth := now.AddDate(0, -1, 0)
-	fmt.Println("Last month fmt:", lastMonth)
-	return fmt.Sprintf("%d-%d-%d", lastMonth.Year(), lastMonth.Month(), lastMonth.Day())
+func ymd(t time.Time) string {
+	return t.Format("2006-01-02")
+}
+
+func weekStartAtLocal(now time.Time, weekStart time.Weekday) time.Time {
+	n := now.In(time.Local).Truncate(24 * time.Hour)
+	offset := (int(n.Weekday()) - int(weekStart) + 7) % 7
+	return n.AddDate(0, 0, -offset)
 }

@@ -43,7 +43,7 @@ func TestIntegration_Roundtrip(t *testing.T) {
 			http.NotFound(w, r)
 			return
 		}
-		_ = json.NewEncoder(w).Encode([]ccbServing{{ID: 1, Count: 2, Start: "2025-09-14"}})
+		_ = json.NewEncoder(w).Encode([]ccbServing{{Count: 2, Start: "2025-09-14"}})
 	})
 
 	srv := httptest.NewServer(mux)
